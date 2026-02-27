@@ -8,19 +8,23 @@ stages:
 
 terraform_validate:
   stage: validate
-  image: hashicorp/terraform:latest
+  image: 
+    name: hashicorp/terraform:latest
+    entrypoint: [""]
   script:
     - cd terraform
     - terraform init
     - terraform validate
     - terraform fmt --check
   
-# terraform_lint:
-#   stage: validate
-#   image: ghcr.io/terraform-linters/tflint:latest 
-#   script:
-#     - cd terraform
-#     - tflint 
+terraform_lint:
+  stage: validate
+  image: 
+    name: ghcr.io/terraform-linters/tflint:latest
+    entrypoint: [""]
+  script:
+    - cd terraform
+    - tflint 
 
 # docker validation
 docker_validation:
