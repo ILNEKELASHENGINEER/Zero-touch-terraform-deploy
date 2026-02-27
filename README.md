@@ -2,6 +2,7 @@
 
 ## Issues faced
 1. First pipeline failed because user authentication is required
+2. push to run code
 
 ## Getting started
 
