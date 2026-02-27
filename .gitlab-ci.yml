@@ -65,6 +65,8 @@ terraform_apply: #passed
     - terraform output -raw private_key > ssh_key.pem
   artifacts:
     paths:
+      - terraform/terraform.tfstate 
+      - terraform/terraform.tfstate.backup
       - terraform/server_ip.txt
       - terraform/ssh_key.pem
 
@@ -107,8 +109,7 @@ health_check:
   stage: test
   image: curlimages/curl:latest
   needs:
-    - job: terraform_apply
-      artifacts: true
+    - deploy_directus 
   dependencies:
     - terraform_apply
   script:
@@ -121,8 +122,7 @@ capture_page:
   stage: test 
   image: curlimages/curl:latest
   needs:
-    - job: terraform_apply
-      artifacts: true
+    - health_check
   dependencies:
     - terraform_apply 
   script:
@@ -139,6 +139,9 @@ terraform_clean:
   image: 
     name: hashicorp/terraform:latest
     entrypoint: [""]
+  needs:
+    - job: terraform_apply
+      artifacts: true
   when: manual
   script:
     - cd terraform
