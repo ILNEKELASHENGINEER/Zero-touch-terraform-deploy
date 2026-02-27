@@ -1,0 +1,120 @@
+stages:
+  - validate
+  - plan
+  - provision
+  - deploy
+  - test
+  - cleanup
+
+terraform_validate:
+  stage: validate
+  image: hashicorp/terraform:latest
+  script:
+    - cd terraform
+    - terraform init
+    - terraform validate
+    - terraform fmt --check
+  
+terraform_lint:
+  stage: validate
+  image: ghcr.io/terraform_linters/tflint:latest 
+  script:
+    - cd terraform
+    - tflint 
+
+# docker validation
+docker_validation:
+  stage: validate
+  image: docker:latest 
+  services:
+    - docker:dind 
+  script:
+    - docker compose config
+
+# stage plan
+terraform_plan:
+  stage: plan
+  image: hashicorp/terraform:latest
+  script:
+    - cd terraform
+    - terraform init
+    - terraform plan -out=tfplan 
+  artifacts:
+    paths:
+      - terraform/tfplan
+
+# creating server manual
+
+terraform_apply:
+  stage: provision
+  image: hashicorp/terraform:latest
+  when: manual
+
+  script:
+    - cd terraform
+    - terraform init
+    - terraform apply -auto-approve
+    - terraform output -raw server_ip > server_ip.txt
+    - terraform output -raw private_key > ssh_key.pem
+  artifacts:
+    paths:
+      - terraform/server_ip.txt
+      - terraform/ssh_key.pem
+
+#deploying directus
+
+deploy_directus:
+  stage: deploy
+  image: alpine:latest 
+  dependencies:
+    - terraform_apply
+  script:
+    - apk add --no-cache openssh-client bash curl
+    - cd terraform
+    - chmod 600 ssh_key.pem
+    - server_ip=$(cat server_ip.txt)
+        - scp -o StrictHostKeyChecking=no -i ssh_key.pem ../docker-compose.yml ubuntu@$SERVER_IP:/home/ubuntu/
+    - |
+      ssh -o StrictHostKeyChecking=no -i ssh_key.pem ubuntu@$SERVER_IP << EOF
+        echo "ADMIN_EMAIL=$ADMIN_EMAIL" > .env
+        echo "ADMIN_PASSWORD=$ADMIN_PASSWORD" >> .env
+        echo "DB_PASSWORD=$DB_PASSWORD" >> .env
+        echo "DIRECTUS_SECRET=$DIRECTUS_SECRET" >> .env
+        docker compose up -d
+      EOF
+
+#health_check:
+health_check:
+  stage: test
+  image: curlimages/curl:latest 
+  dependencies:
+    - terraform_apply
+  script:
+    - server_ip=$(cat terraform/server_ip.txt)
+    - curl http://$server_ip:8055
+
+#capturing homepage
+
+capture_page:
+  stage: test 
+  image: curlimages/curl:latest
+  dependencies:
+    - terraform_apply 
+  script:
+    - server_ip=$(cat terraform/server_ip.txt)
+    - curl http://$server_ip:8055 -o directus_output.html 
+  artifacts:
+    paths:
+      - directus_output.html
+
+# cleaning up the resource
+
+terraform_clean:
+  stage: cleanup
+  image: hashicorp/terraform:latest
+  when: manual
+  script:
+    - cd terraform
+    - terraform init
+    - terraform destroy -auto-approve 
+    
