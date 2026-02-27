@@ -109,9 +109,9 @@ health_check:
   stage: test
   image: curlimages/curl:latest
   needs:
-    - deploy_directus 
-  dependencies:
-    - terraform_apply
+    - job: terraform_apply
+      artifacts: true
+    - job: deploy_directus
   script:
     - server_ip=$(cat terraform/server_ip.txt)
     - curl http://$server_ip:8055
@@ -122,9 +122,9 @@ capture_page:
   stage: test 
   image: curlimages/curl:latest
   needs:
-    - health_check
-  dependencies:
-    - terraform_apply 
+    - job: terraform_apply
+      artifacts: true
+    - job: deploy_directus
   script:
     - server_ip=$(cat terraform/server_ip.txt)
     - curl http://$server_ip:8055 -o directus_output.html 
