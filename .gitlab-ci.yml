@@ -35,7 +35,7 @@ docker_validation: #passed
     - docker compose config
 
 # stage plan
-terraform_plan:
+terraform_plan: #passed
   stage: plan
   image: 
     name: hashicorp/terraform:latest
@@ -50,7 +50,7 @@ terraform_plan:
 
 # creating server manual
 
-terraform_apply:
+terraform_apply: #passed
   stage: provision
   image: 
     name: hashicorp/terraform:latest
@@ -83,7 +83,7 @@ deploy_directus:
     - cd terraform
     - chmod 600 ssh_key.pem
     - server_ip=$(cat server_ip.txt)
-        - scp -o StrictHostKeyChecking=no -i ssh_key.pem ../docker-compose.yml ubuntu@$SERVER_IP:/home/ubuntu/
+    - scp -o StrictHostKeyChecking=no -i ssh_key.pem ../docker-compose.yml ubuntu@$server_ip:/home/ubuntu/
     - |
       ssh -o StrictHostKeyChecking=no -i ssh_key.pem ubuntu@$SERVER_IP << EOF
         echo "ADMIN_EMAIL=$ADMIN_EMAIL" > .env
