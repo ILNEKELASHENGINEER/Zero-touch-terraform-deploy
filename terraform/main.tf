@@ -63,11 +63,15 @@ resource "aws_security_group" "vega_securitygrp" {
 #create ec2 instance
 resource "aws_instance" "ec2_instance" {
     ami = "ami-0030e4319cbf4dbf2"
-    instance_type = "t2.micro"
+    instance_type = var.instance_type
 
     key_name = aws_key_pair.key_pair.key_name
     vpc_security_group_ids = [ aws_security_group.vega_securitygrp ]
 
     user_data = file("docker_install.sh")
+
+    tags = {
+      Name = "Directus-server"
+    }
   
 }
