@@ -86,6 +86,15 @@ deploy_directus:
     - scp -o StrictHostKeyChecking=no -i ssh_key.pem ../docker-compose.yml ubuntu@$server_ip:/home/ubuntu/
     - |
       ssh -o StrictHostKeyChecking=no -i ssh_key.pem ubuntu@$server_ip << EOF
+        echo "Waiting for cloud-init to finish..."
+        while [ ! -f /var/lib/cloud/instance/boot-finished ]; do
+          sleep 5
+        done
+
+        echo "Cloud-init finished."
+
+        docker --version
+
         echo "ADMIN_EMAIL=$ADMIN_EMAIL" > .env
         echo "ADMIN_PASSWORD=$ADMIN_PASSWORD" >> .env
         echo "DB_PASSWORD=$DB_PASSWORD" >> .env
