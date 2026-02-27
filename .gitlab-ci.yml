@@ -6,7 +6,7 @@ stages:
   - test
   - cleanup
 
-terraform_validate:
+terraform_validate: #passed
   stage: validate
   image: 
     name: hashicorp/terraform:latest
@@ -25,8 +25,8 @@ terraform_lint: #passed
     - cd terraform
     - tflint 
 
-# docker validation
-docker_validation:
+# docker validation 
+docker_validation: #passed
   stage: validate
   image: docker:latest 
   services:
@@ -37,7 +37,9 @@ docker_validation:
 # stage plan
 terraform_plan:
   stage: plan
-  image: hashicorp/terraform:latest
+  image: 
+    name: hashicorp/terraform:latest
+    entrypoint: [""]
   script:
     - cd terraform
     - terraform init
@@ -50,7 +52,9 @@ terraform_plan:
 
 terraform_apply:
   stage: provision
-  image: hashicorp/terraform:latest
+  image: 
+    name: hashicorp/terraform:latest
+    entrypoint: [""]
   when: manual
 
   script:
@@ -114,7 +118,9 @@ capture_page:
 
 terraform_clean:
   stage: cleanup
-  image: hashicorp/terraform:latest
+  image: 
+    name: hashicorp/terraform:latest
+    entrypoint: [""]
   when: manual
   script:
     - cd terraform
