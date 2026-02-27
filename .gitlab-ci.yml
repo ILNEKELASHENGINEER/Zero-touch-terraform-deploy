@@ -85,7 +85,7 @@ deploy_directus:
     - server_ip=$(cat server_ip.txt)
     - scp -o StrictHostKeyChecking=no -i ssh_key.pem ../docker-compose.yml ubuntu@$server_ip:/home/ubuntu/
     - |
-      ssh -o StrictHostKeyChecking=no -i ssh_key.pem ubuntu@$SERVER_IP << EOF
+      ssh -o StrictHostKeyChecking=no -i ssh_key.pem ubuntu@$server_ip << EOF
         echo "ADMIN_EMAIL=$ADMIN_EMAIL" > .env
         echo "ADMIN_PASSWORD=$ADMIN_PASSWORD" >> .env
         echo "DB_PASSWORD=$DB_PASSWORD" >> .env
@@ -96,7 +96,10 @@ deploy_directus:
 #health_check:
 health_check:
   stage: test
-  image: curlimages/curl:latest 
+  image: curlimages/curl:latest
+  needs:
+    - job: deploy_directus
+      artifacts: true
   dependencies:
     - terraform_apply
   script:
@@ -108,6 +111,9 @@ health_check:
 capture_page:
   stage: test 
   image: curlimages/curl:latest
+  needs:
+    - job: deploy_directus
+      artifacts: true
   dependencies:
     - terraform_apply 
   script:
