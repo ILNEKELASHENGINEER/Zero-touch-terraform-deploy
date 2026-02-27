@@ -98,7 +98,7 @@ health_check:
   stage: test
   image: curlimages/curl:latest
   needs:
-    - job: deploy_directus
+    - job: terraform_apply
       artifacts: true
   dependencies:
     - terraform_apply
@@ -112,7 +112,7 @@ capture_page:
   stage: test 
   image: curlimages/curl:latest
   needs:
-    - job: deploy_directus
+    - job: terraform_apply
       artifacts: true
   dependencies:
     - terraform_apply 
