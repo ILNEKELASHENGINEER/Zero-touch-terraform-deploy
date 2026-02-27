@@ -73,6 +73,9 @@ terraform_apply:
 deploy_directus:
   stage: deploy
   image: alpine:latest 
+  needs:
+    - job: terraform_apply
+      artifacts: true
   dependencies:
     - terraform_apply
   script:
