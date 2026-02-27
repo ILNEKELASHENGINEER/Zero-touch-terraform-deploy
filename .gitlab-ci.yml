@@ -93,13 +93,13 @@ deploy_directus:
 
         echo "Cloud-init finished."
 
-        docker --version
+        sudo docker --version
 
         echo "ADMIN_EMAIL=$ADMIN_EMAIL" > .env
         echo "ADMIN_PASSWORD=$ADMIN_PASSWORD" >> .env
         echo "DB_PASSWORD=$DB_PASSWORD" >> .env
         echo "DIRECTUS_SECRET=$DIRECTUS_SECRET" >> .env
-        docker compose up -d
+        sudo docker compose up -d
       EOF
 
 #health_check:
