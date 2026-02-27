@@ -66,7 +66,7 @@ resource "aws_instance" "ec2_instance" {
     instance_type = var.instance_type
 
     key_name = aws_key_pair.key_pair.key_name
-    vpc_security_group_ids = [ aws_security_group.vega_securitygrp ]
+    vpc_security_group_ids = [ aws_security_group.vega_securitygrp.id ]
 
     user_data = file("docker_install.sh")
 
