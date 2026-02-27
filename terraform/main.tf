@@ -12,7 +12,7 @@ resource "tls_private_key" "ssh_key" {
 
 #register public key in aws
 resource "aws_key_pair" "key_pair" {
-  key_name = "directus_vega_key"
+  key_name_prefix = "directus_vega_key-"
   public_key = tls_private_key.ssh_key.public_key_openssh
 }
 
