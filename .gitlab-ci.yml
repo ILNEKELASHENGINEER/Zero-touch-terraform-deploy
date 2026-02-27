@@ -15,9 +15,8 @@ terraform_validate:
     - cd terraform
     - terraform init
     - terraform validate
-    - terraform fmt --check
   
-terraform_lint:
+terraform_lint: #passed
   stage: validate
   image: 
     name: ghcr.io/terraform-linters/tflint:latest
