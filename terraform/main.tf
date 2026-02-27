@@ -17,8 +17,8 @@ resource "aws_key_pair" "key_pair" {
 }
 
 #creating vpc
-resource "aws_vpc" "main_vpc" {
-    cidr_block = "10.0.0.0/16"
+data "aws_vpc" "default" {
+    default = true
   
 }
 
@@ -26,7 +26,7 @@ resource "aws_vpc" "main_vpc" {
 resource "aws_security_group" "vega_securitygrp" {
 
     name = "vega_securitygrp"
-    vpc_id = aws_vpc.main_vpc.id
+    vpc_id = data.aws_vpc.default.id
     description = "assing the required security permission like ssh, http and directus"
 
     ingress  {
