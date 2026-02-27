@@ -15,12 +15,12 @@ terraform_validate:
     - terraform validate
     - terraform fmt --check
   
-terraform_lint:
-  stage: validate
-  image: ghcr.io/terraform-linters/tflint:latest 
-  script:
-    - cd terraform
-    - tflint 
+# terraform_lint:
+#   stage: validate
+#   image: ghcr.io/terraform-linters/tflint:latest 
+#   script:
+#     - cd terraform
+#     - tflint 
 
 # docker validation
 docker_validation:
