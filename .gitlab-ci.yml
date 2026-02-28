@@ -131,14 +131,44 @@ capture_page:
       artifacts: true
     - job: health_check
   script:
-    - server_ip=$(cat terraform/server_ip.txt)
-    - curl http://$server_ip:8055 -o directus_output.html
+    - sleep 10
+    - server_ip=$(cat terraform/server_ip.txt) && sleep 5
+    - curl -L -f http://$server_ip:8055 -o directus_output.html
   artifacts:
     paths:
       - directus_output.html
 
-# cleaning up the resource
+#Generating the report
+generate_report:
+  stage: test
+  image: alpine:latest
+  needs:
+    - job: terraform_apply
+      artifacts: true
+    - job: health_check
+      artifacts: true
+    - job: capture_page
+      artifacts: true
+  script:
+    - |
+      echo "# Deployment Report" > deployment_report.md
+      echo "" >> deployment_report.md
+      echo "## Server Information" >> deployment_report.md
+      echo "- Server IP: $server_ip" >> deployment_report.md
+      echo "- Pipeline ID: $CI_PIPELINE_ID" >> deployment_report.md
+      echo "- Commit: $CI_COMMIT_SHA" >> deployment_report.md
+      echo "" >> deployment_report.md
+      echo "## Health Check Result" >> deployment_report.md
+      cat health_check_result.txt >> deployment_report.md
+      echo "" >> deployment_report.md
+      echo "## Deployment Status" >> deployment_report.md
+      echo "Deployment completed successfully." >> deployment_report.md
+  artifacts:
+    paths:
+      - deployment_report.md
 
+
+# cleaning up the resource
 terraform_clean:
   stage: cleanup
   image: 
