@@ -116,17 +116,20 @@ health_check:
       artifacts: true
     - job: deploy_directus
   script:
+    - sleep 10
+    - echo "getting the webpage on ip $server_ip" && sleep 5
     - server_ip=$(cat terraform/server_ip.txt)
-    - curl http://$server_ip:8055
+    - sleep 3
+    - curl http://$server_ip:8055 -o directus_output.html
 
 #capturing homepage
-
 capture_page:
   stage: test
   image: curlimages/curl:latest
   needs:
-    - job: health_check
+    - job: terraform_apply
       artifacts: true
+    - job: health_check
   script:
     - server_ip=$(cat terraform/server_ip.txt)
     - curl http://$server_ip:8055 -o directus_output.html
