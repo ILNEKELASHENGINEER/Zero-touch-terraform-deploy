@@ -111,7 +111,6 @@ health_check:
   needs:
     - job: deploy_directus
       artifacts: true
-    - job: deploy_directus
   script:
     - server_ip=$(cat terraform/server_ip.txt)
     - curl http://$server_ip:8055
