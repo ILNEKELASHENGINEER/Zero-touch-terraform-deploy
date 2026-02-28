@@ -103,14 +103,18 @@ deploy_directus:
         echo "DIRECTUS_SECRET=$DIRECTUS_SECRET" >> .env
         sudo docker compose up -d
       EOF
+  # artifacts:
+  #   paths:
+  #     - terraform/server_ip.txt
 
 #health_check:
 health_check:
   stage: test
   image: curlimages/curl:latest
   needs:
-    - job: deploy_directus
+    - job: terraform_apply
       artifacts: true
+    - job: deploy_directus
   script:
     - server_ip=$(cat terraform/server_ip.txt)
     - curl http://$server_ip:8055
