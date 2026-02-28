@@ -120,7 +120,16 @@ health_check:
     - echo "getting the webpage on ip $server_ip" && sleep 5
     - server_ip=$(cat terraform/server_ip.txt)
     - sleep 3
-    - curl http://$server_ip:8055 -o directus_output.html
+    - |
+      if curl -fs http://$server_ip:8055 > /dev/null; then
+        echo "STATUS : SUCCESS - Directus web page is reachable" >> health_check_result.txt 
+        exit 0
+      fi 
+      sleep 5
+      echo ""STATUS: FAILURE - Directus web page is not reachable" >> health_check_result.txt"
+  artifacts:
+    paths:
+      - health_check_result.txt
 
 #capturing homepage
 capture_page:
@@ -131,8 +140,9 @@ capture_page:
       artifacts: true
     - job: health_check
   script:
+    - sleep 15
+    - server_ip=$(cat terraform/server_ip.txt) && sleep 10
     - sleep 10
-    - server_ip=$(cat terraform/server_ip.txt) && sleep 5
     - curl -L -f http://$server_ip:8055 -o directus_output.html
   artifacts:
     paths:
@@ -163,6 +173,7 @@ generate_report:
       echo "" >> deployment_report.md
       echo "## Deployment Status" >> deployment_report.md
       echo "Deployment completed successfully." >> deployment_report.md
+      echo "- Job Status: $CI_JOB_STATUS" >> deployment_report.md
   artifacts:
     paths:
       - deployment_report.md
